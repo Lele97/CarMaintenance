@@ -6,6 +6,7 @@ const path = require('path');
 const cookieParser = require('cookie-parser');
 const logger = require('morgan');
 const methodOverride = require('method-override');
+const session = require('express-session');
 
 const indexRouter = require('./routes/index');
 const addRouter = require('./routes/add');
@@ -14,6 +15,10 @@ const updateRouter = require('./routes/update');
 const deleteRouter = require('./routes/delete');
 const apiRouter = require('./routes/api');
 const healthRouter = require('./routes/health');
+const authRouter = require('./routes/auth');
+const garageRouter = require('./routes/garage');
+const { attachUser, requireAuth } = require('./middleware/auth');
+const { createTranslator } = require('./utils/i18n');
 
 const app = express();
 app.locals.appVersion = require('./package.json').version;
@@ -44,6 +49,25 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false, limit: '1mb' }));
 app.use(cookieParser());
 app.use(methodOverride('_method'));
+app.use(session({
+  name: 'cm.sid',
+  secret: process.env.SESSION_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'carmaintenance-dev-session'),
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 1000 * 60 * 60 * 8
+  }
+}));
+app.use(attachUser);
+app.use((req, res, next) => {
+  const locale = req.session && req.session.locale === 'en' ? 'en' : 'it';
+  res.locals.locale = locale;
+  res.locals.t = createTranslator(locale);
+  next();
+});
 
 // Asset statici
 app.use('/bootstrap-icons', express.static(path.join(__dirname, 'node_modules/bootstrap-icons/font')));
@@ -62,12 +86,14 @@ app.use('/manifest.webmanifest', (req, res) => {
 
 // Routing applicazione
 app.use('/health', healthRouter);
-app.use('/api', apiRouter);
-app.use('/', indexRouter);
-app.use('/add', addRouter);
-app.use('/data', dataRouter);
-app.use('/update', updateRouter);
-app.use('/delete', deleteRouter);
+app.use('/auth', authRouter);
+app.use('/api', requireAuth, apiRouter);
+app.use('/add', requireAuth, addRouter);
+app.use('/data', requireAuth, dataRouter);
+app.use('/update', requireAuth, updateRouter);
+app.use('/delete', requireAuth, deleteRouter);
+app.use('/', requireAuth, garageRouter);
+app.use('/', requireAuth, indexRouter);
 
 // Gestione 404
 app.use(function (req, res, next) {

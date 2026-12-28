@@ -6,6 +6,8 @@ const STATIC_ASSETS = [
   '/css/style.css',
   '/js/storage.js',
   '/js/dashboard.js',
+  '/js/fleet.js',
+  '/js/mileageReadings.js',
   '/vendor/bootstrap/css/bootstrap.min.css',
   '/vendor/bootstrap/js/bootstrap.bundle.min.js',
   '/vendor/chart.js/chart.umd.min.js',

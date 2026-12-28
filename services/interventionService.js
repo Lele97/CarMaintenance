@@ -19,6 +19,8 @@ const interventionService = {
       search = '',
       categoria = '',
       veicolo = '',
+      vehicleId = '',
+      ownerId = null,
       sortBy = 'date',
       sortOrder = 'desc',
       page = 1,
@@ -26,6 +28,7 @@ const interventionService = {
     } = options;
 
     const query = {};
+    if (ownerId) query.ownerId = ownerId;
 
     if (search && search.trim() !== '') {
       const regex = new RegExp(search.trim(), 'i');
@@ -38,6 +41,10 @@ const interventionService = {
 
     if (veicolo && veicolo !== 'Tutti' && veicolo !== '') {
       query.veicolo = veicolo;
+    }
+
+    if (vehicleId) {
+      query.vehicleId = vehicleId;
     }
 
     const sort = {};
@@ -65,21 +72,24 @@ const interventionService = {
     };
   },
 
-  async getAllSimple() {
+  async getAllSimple(ownerId = null) {
     if (!isDBConnected()) {
       return [];
     }
-    return Intervention.find({}).sort({ date: -1 }).lean().exec();
+    const query = ownerId ? { ownerId } : {};
+    return Intervention.find(query).sort({ date: -1 }).lean().exec();
   },
 
-  async getById(id) {
+  async getById(id, ownerId = null) {
     if (!this.isValidId(id)) {
       return null;
     }
     if (!isDBConnected()) {
       return null;
     }
-    return Intervention.findById(id).lean().exec();
+    const query = { _id: id };
+    if (ownerId) query.ownerId = ownerId;
+    return Intervention.findOne(query).lean().exec();
   },
 
   async create(payload) {
@@ -90,27 +100,31 @@ const interventionService = {
     return doc.save();
   },
 
-  async update(id, payload) {
+  async update(id, payload, ownerId = null) {
     if (!this.isValidId(id)) {
       return null;
     }
     if (!isDBConnected()) {
       throw new Error('Database non connesso');
     }
-    return Intervention.findByIdAndUpdate(id, payload, {
+    const query = { _id: id };
+    if (ownerId) query.ownerId = ownerId;
+    return Intervention.findOneAndUpdate(query, payload, {
       new: true,
       runValidators: true
     }).lean().exec();
   },
 
-  async delete(id) {
+  async delete(id, ownerId = null) {
     if (!this.isValidId(id)) {
       return null;
     }
     if (!isDBConnected()) {
       throw new Error('Database non connesso');
     }
-    return Intervention.findByIdAndDelete(id).lean().exec();
+    const query = { _id: id };
+    if (ownerId) query.ownerId = ownerId;
+    return Intervention.findOneAndDelete(query).lean().exec();
   },
 
   calculateStats(interventions) {

@@ -46,6 +46,16 @@ async function handleInsert(req, res, next) {
     }
 
     if (isDBConnected()) {
+      const vehicleService = require('../services/vehicleService');
+      const ownerId = req.user ? req.user.id : null;
+      const vehicle = data.vehicleId
+        ? await vehicleService.getVehicle(data.vehicleId, ownerId)
+        : await vehicleService.ensureDefaultVehicle(ownerId);
+      if (vehicle) {
+        data.vehicleId = vehicle._id;
+        data.veicolo = vehicle.name;
+      }
+      data.ownerId = ownerId;
       const saved = await interventionService.create(data);
       if (req.xhr || req.headers.accept?.includes('application/json')) {
         return res.status(201).json({ success: true, item: saved });

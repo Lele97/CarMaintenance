@@ -72,6 +72,18 @@ const InterventionSchema = new Schema(
       default: 'Veicolo Principale',
       maxlength: [100, 'Il nome del veicolo non può superare 100 caratteri']
     },
+    vehicleId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Vehicle',
+      default: null,
+      index: true
+    },
+    ownerId: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      index: true
+    },
     note: {
       type: String,
       trim: true,

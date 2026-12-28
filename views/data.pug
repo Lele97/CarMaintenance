@@ -7,6 +7,11 @@ block content
       div
         h1.h3.fw-extrabold.text-slate-900.mb-1 Panoramica Manutenzioni
         p.text-muted.small.mb-0 Monitora costi, odometro, scadenze e interventi in tempo reale.
+        form#quick-entry-form.quick-entry.mt-3(aria-label="Inserimento rapido chilometraggio")
+          label.form-label.small.mb-1(for="quick-km") Inserimento rapido km
+          .input-group
+            input#quick-km.form-control.custom-input(type="number" min="0" max="2000000" inputmode="numeric" placeholder="Es. 105000")
+            button.btn.btn-primary-custom(type="submit") Salva km
       span.dashboard-kicker
         i.bi.bi-shield-check.me-2(aria-hidden="true")
         | Il tuo veicolo, sempre sotto controllo
@@ -241,7 +246,8 @@ block content
                 textarea#modal-intervento.form-control.custom-input(rows="3" placeholder="Dettagli manutenzione..." required)
               .col-md-6
                 label.form-label.fw-semibold(for="modal-veicolo") Veicolo
-                input#modal-veicolo.form-control.custom-input(type="text" value="Volkswagen Golf 7")
+                input#modal-veicolo.form-control.custom-input(type="text" value="Veicolo Principale")
+                input#modal-vehicle-id(type="hidden")
               .col-md-6
                 label.form-label.fw-semibold(for="modal-note") Note aggiuntive
                 input#modal-note.form-control.custom-input(type="text" placeholder="Note aggiuntive...")

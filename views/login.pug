@@ -1,0 +1,22 @@
+extends layout
+
+block content
+  .container.py-5
+    .row.justify-content-center
+      .col-md-6.col-lg-5
+        .card.custom-form-card.p-4
+          h1.h3.fw-bold.mb-3 Accedi
+          if errors && errors.general
+            .alert.alert-danger= errors.general
+          form(method="post" action="/auth/login")
+            .mb-3
+              label.form-label(for="email") Email
+              input#email.form-control.custom-input(type="email" name="email" required value=(formData && formData.email ? formData.email : ''))
+            .mb-3
+              label.form-label(for="password") Password
+              input#password.form-control.custom-input(type="password" name="password" required minlength="8")
+            button.btn.btn-primary-custom.rounded-pill.w-100(type="submit") Entra
+          p.small.mt-3.mb-0
+            a(href="/auth/register") Crea un account
+            |  ·
+            a(href="/auth/recover")  Recupera accesso

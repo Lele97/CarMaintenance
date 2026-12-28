@@ -240,7 +240,9 @@ Installare la web app da un browser che supporta PWA e servire il sito su HTTPS 
 
 Bootstrap, Chart.js e icone sono serviti localmente. Google Fonts non è richiesto, quindi i font del sistema vengono utilizzati senza richieste a servizi di terze parti.
 
-La pagina `/privacy` descrive i dati trattati, lo storage e i limiti attuali; il dossier consente export e cancellazione dello storico locale. Non esistono ancora account, allegati o backup gestiti dall'app: la cancellazione account e la retention dei backup MongoDB dipendono quindi dal gestore dell'istanza.
+La pagina `/privacy` descrive i dati trattati, lo storage e i limiti attuali; il dossier consente export e cancellazione dello storico locale. In modalità MongoDB sono disponibili account, isolamento per proprietario, export e cancellazione. I documenti restano in `uploads/` o nel browser e non sono pubblici. La retention dei backup MongoDB dipende dal gestore dell'istanza.
+
+Le schede veicolo, i rifornimenti, i piani, le scadenze locali, le preferenze di lingua/unità/valuta e le notifiche sono configurabili dal proprietario. I piani e le scadenze sono promemoria: verifica sempre manuale e fonti ufficiali.
 
 ---
 
@@ -261,6 +263,13 @@ La pagina `/privacy` descrive i dati trattati, lo storage e i limiti attuali; il
 | `GET` | `/health/live` | Probe di liveness senza informazioni sensibili |
 | `GET` | `/health/ready` | Probe di readiness, inclusa la disponibilità MongoDB se richiesta |
 | `GET` | `/api/interventions` | REST API per sincronizzazione con client |
+| `GET` | `/vehicles` | Schede veicolo e selezione |
+| `GET` | `/fuel` | Rifornimenti e costo di possesso |
+| `GET` | `/plans` | Piani di manutenzione |
+| `GET` | `/deadlines` | Scadenze locali configurabili |
+| `GET` | `/documents` | Ricevute e documenti privati |
+| `GET` | `/settings` | Lingua, unità, valuta e notifiche |
+| `GET` | `/auth/login` | Accesso account in modalità MongoDB |
 
 ---
 

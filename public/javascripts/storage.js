@@ -7,8 +7,9 @@
 
 const CarStorage = (() => {
   const DB_NAME = 'CarMaintenanceDB';
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   const STORE_NAME = 'interventions';
+  const EXTRA_STORES = ['vehicles', 'fuel', 'expenses', 'plans', 'deadlines', 'attachments', 'preferences'];
   const SETTINGS_KEY = 'carmaintenance_settings';
   const SEEDED_KEY = 'carmaintenance_seeded';
 
@@ -82,6 +83,11 @@ const CarStorage = (() => {
           store.createIndex('kilometri', 'kilometri', { unique: false });
           store.createIndex('categoria', 'categoria', { unique: false });
         }
+        EXTRA_STORES.forEach((storeName) => {
+          if (!db.objectStoreNames.contains(storeName)) {
+            db.createObjectStore(storeName, { keyPath: 'id' });
+          }
+        });
       };
       req.onsuccess = () => {
         dbInstance = req.result;
@@ -114,6 +120,7 @@ const CarStorage = (() => {
     const existing = await getAll();
     if (existing.length > 0) {
       localStorage.setItem(SEEDED_KEY, 'true');
+      await ensureDefaultVehicle();
       return true;
     }
 
@@ -121,7 +128,77 @@ const CarStorage = (() => {
       for (const item of INITIAL_SEED_DATA) await add(item);
       localStorage.setItem(SEEDED_KEY, 'true');
     }
+    await ensureDefaultVehicle();
     return true;
+  }
+
+  function readCollection(name) {
+    try {
+      const raw = localStorage.getItem(`carmaintenance_${name}`);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeCollection(name, items) {
+    localStorage.setItem(`carmaintenance_${name}`, JSON.stringify(items));
+  }
+
+  async function listCollection(name) {
+    if (dbInstance && dbInstance.objectStoreNames.contains(name)) {
+      return new Promise((resolve) => {
+        const tx = dbInstance.transaction(name, 'readonly');
+        const req = tx.objectStore(name).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve(readCollection(name));
+      });
+    }
+    return readCollection(name);
+  }
+
+  async function saveCollectionItem(name, item) {
+    const record = { ...item, id: item.id || generateId() };
+    if (dbInstance && dbInstance.objectStoreNames.contains(name)) {
+      await new Promise((resolve, reject) => {
+        const tx = dbInstance.transaction(name, 'readwrite');
+        const req = tx.objectStore(name).put(record);
+        req.onsuccess = () => resolve(record);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    const current = readCollection(name);
+    const idx = current.findIndex((entry) => entry.id === record.id);
+    if (idx >= 0) current[idx] = record;
+    else current.push(record);
+    writeCollection(name, current);
+    return record;
+  }
+
+  async function ensureDefaultVehicle() {
+    const vehicles = await listCollection('vehicles');
+    if (vehicles.length > 0) return vehicles[0];
+    const interventions = await getAll();
+    const names = [...new Set(interventions.map((item) => item.veicolo || 'Veicolo Principale'))];
+    const created = [];
+    for (const name of (names.length ? names : ['Veicolo Principale'])) {
+      created.push(await saveCollectionItem('vehicles', {
+        name,
+        brand: name.includes('Volkswagen') ? 'Volkswagen' : '',
+        model: name.includes('Golf') ? 'Golf 7' : '',
+        year: null,
+        market: 'IT',
+        distanceUnit: 'km',
+        volumeUnit: 'L',
+        currency: 'EUR'
+      }));
+    }
+    const all = await getAll();
+    for (const item of all) {
+      const vehicle = created.find((entry) => entry.name === (item.veicolo || 'Veicolo Principale')) || created[0];
+      await update(item.id, { vehicleId: vehicle.id, veicolo: vehicle.name });
+    }
+    return created[0];
   }
 
   function generateId() {
@@ -165,7 +242,11 @@ const CarStorage = (() => {
     }
 
     if (veicolo && veicolo !== 'Tutti' && veicolo !== '') {
-      filtered = filtered.filter(i => i.veicolo === veicolo);
+      filtered = filtered.filter(i => i.veicolo === veicolo || i.vehicleId === veicolo);
+    }
+
+    if (filterOpts.vehicleId) {
+      filtered = filtered.filter(i => i.vehicleId === filterOpts.vehicleId || i.veicolo === filterOpts.vehicleName);
     }
 
     // Ordinamento
@@ -274,9 +355,22 @@ const CarStorage = (() => {
 
     try {
       localStorage.removeItem(STORE_NAME);
+      EXTRA_STORES.forEach((name) => localStorage.removeItem(`carmaintenance_${name}`));
       localStorage.setItem(SEEDED_KEY, 'true');
     } catch (error) {
       throw new Error(`Impossibile eliminare i dati locali: ${error.message}`);
+    }
+
+    if (dbInstance) {
+      for (const name of EXTRA_STORES) {
+        if (!dbInstance.objectStoreNames.contains(name)) continue;
+        await new Promise((resolve) => {
+          const tx = dbInstance.transaction(name, 'readwrite');
+          tx.objectStore(name).clear();
+          tx.oncomplete = resolve;
+          tx.onerror = resolve;
+        });
+      }
     }
   }
 
@@ -471,7 +565,10 @@ const CarStorage = (() => {
     calculateStats,
     exportJSON,
     exportCSV,
-    importJSON
+    importJSON,
+    listCollection,
+    saveCollectionItem,
+    ensureDefaultVehicle
   };
 })();
 

@@ -104,6 +104,7 @@ block content
                     placeholder="Es. Volkswagen Golf 7"
                     value=(formData && formData.veicolo ? formData.veicolo : 'Veicolo Principale')
                   )
+                  input#vehicleId(type="hidden" name="vehicleId" value=(formData && formData.vehicleId ? formData.vehicleId : ''))
 
                 .col-md-6
                   label.form-label.fw-semibold(for="note")

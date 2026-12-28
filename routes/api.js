@@ -24,7 +24,7 @@ router.get('/status', (req, res) => {
 // GET /api/interventions
 router.get('/interventions', async (req, res, next) => {
   try {
-    const result = await interventionService.getAll(req.query);
+    const result = await interventionService.getAll({ ...req.query, ownerId: req.user ? req.user.id : null });
     res.json(result);
   } catch (err) {
     next(err);
@@ -38,7 +38,7 @@ router.get('/interventions/:id', async (req, res, next) => {
     if (!interventionService.isValidId(id)) {
       return res.status(400).json({ error: 'ID non valido' });
     }
-    const item = await interventionService.getById(id);
+    const item = await interventionService.getById(id, req.user ? req.user.id : null);
     if (!item) {
       return res.status(404).json({ error: 'Intervento non trovato' });
     }
@@ -58,7 +58,7 @@ router.post('/interventions', async (req, res, next) => {
     if (!isDBConnected()) {
       return res.status(503).json({ error: 'Database MongoDB non connesso sul server' });
     }
-    const created = await interventionService.create(data);
+    const created = await interventionService.create({ ...data, ownerId: req.user ? req.user.id : null });
     res.status(201).json(created);
   } catch (err) {
     next(err);
@@ -79,7 +79,7 @@ router.put('/interventions/:id', async (req, res, next) => {
     if (!isDBConnected()) {
       return res.status(503).json({ error: 'Database MongoDB non connesso sul server' });
     }
-    const updated = await interventionService.update(id, data);
+    const updated = await interventionService.update(id, data, req.user ? req.user.id : null);
     if (!updated) {
       return res.status(404).json({ error: 'Intervento non trovato' });
     }
@@ -99,7 +99,7 @@ router.delete('/interventions/:id', async (req, res, next) => {
     if (!isDBConnected()) {
       return res.status(503).json({ error: 'Database MongoDB non connesso sul server' });
     }
-    const deleted = await interventionService.delete(id);
+    const deleted = await interventionService.delete(id, req.user ? req.user.id : null);
     if (!deleted) {
       return res.status(404).json({ error: 'Intervento non trovato' });
     }

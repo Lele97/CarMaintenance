@@ -3,7 +3,8 @@ header.app-navbar
     .navbar-layout
       .vehicle-pill(aria-label="Veicolo selezionato")
         i.bi.bi-car-front-fill.me-2(aria-hidden="true")
-        span Veicolo principale
+        select#header-vehicle-select.form-select.form-select-sm.bg-transparent.text-white.border-0(aria-label="Seleziona veicolo")
+          option(value="") Veicolo principale
 
       a.brand-title(href="/" title="Vai alla Dashboard" aria-label="CarMaintenance, dashboard")
         i.bi.bi-speedometer2(aria-hidden="true")
@@ -13,6 +14,7 @@ header.app-navbar
           span.brand-dot
 
       nav.navbar-actions(aria-label="Azioni rapide")
+        a.btn.btn-sm.btn-nav-secondary.rounded-pill.px-3(href="/vehicles" title="Gestisci veicoli") Veicoli
         button.btn.btn-sm.btn-nav-secondary.rounded-pill.px-3(
           type="button"
           data-bs-toggle="modal"
@@ -25,3 +27,6 @@ header.app-navbar
         a.btn.btn-sm.btn-nav-primary.rounded-pill.px-3(href="/add" title="Inserisci nuovo intervento")
           i.bi.bi-plus-lg.me-1(aria-hidden="true")
           span Nuovo
+        if currentUser
+          form.d-inline(method="post" action="/auth/logout")
+            button.btn.btn-sm.btn-nav-secondary.rounded-pill.px-3(type="submit") Esci

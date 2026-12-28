@@ -19,6 +19,7 @@ router.get('/', async function (req, res, next) {
       search,
       categoria,
       veicolo,
+      ownerId: req.user ? req.user.id : null,
       sortBy: sortBy || 'date',
       sortOrder: sortOrder || 'asc',
       limit: 1000
@@ -33,7 +34,7 @@ router.get('/', async function (req, res, next) {
 // GET /data/stats - Statistiche aggregate
 router.get('/stats', async function (req, res, next) {
   try {
-    const items = await interventionService.getAllSimple();
+    const items = await interventionService.getAllSimple(req.user ? req.user.id : null);
     const stats = interventionService.calculateStats(items);
     res.status(200).json(stats);
   } catch (error) {
@@ -45,7 +46,7 @@ router.get('/stats', async function (req, res, next) {
 router.get('/export', async function (req, res, next) {
   try {
     const format = (req.query.format || 'json').toLowerCase();
-    const items = await interventionService.getAllSimple();
+    const items = await interventionService.getAllSimple(req.user ? req.user.id : null);
 
     if (format === 'csv') {
       const headers = ['id', 'date', 'veicolo', 'categoria', 'intervento', 'kilometri', 'costo', 'note', 'officina', 'parti', 'prossimaData', 'prossimiKilometri'];
@@ -76,6 +77,7 @@ router.get('/export', async function (req, res, next) {
     res.status(200).json({
       app: 'CarMaintenance',
       version: appVersion,
+      storageMode: 'mongodb',
       exportedAt: new Date().toISOString(),
       count: items.length,
       data: items

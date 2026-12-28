@@ -1,0 +1,37 @@
+extends layout
+
+block content
+  .container-xl.py-4
+    h1.h3.fw-bold.mb-2 Piani di manutenzione
+    .alert.alert-warning(role="note") I piani sono promemoria scelti dal proprietario. Non sono una diagnosi e non sostituiscono il manuale del costruttore.
+    .card.custom-form-card.p-4.mb-4
+      form(method="post" action="/plans")
+        input(type="hidden" name="vehicleId" value=selectedVehicleId)
+        .row.g-3
+          .col-md-6
+            label.form-label(for="title") Titolo
+            input#title.form-control.custom-input(name="title" required)
+          .col-md-6
+            label.form-label(for="category") Categoria
+            select#category.form-select.custom-input(name="category")
+              each cat in categories
+                option(value=cat)= cat
+          .col-md-4
+            label.form-label(for="intervalMonths") Intervallo mesi
+            input#intervalMonths.form-control.custom-input(type="number" name="intervalMonths" min="1")
+          .col-md-4
+            label.form-label(for="intervalKm") Intervallo km
+            input#intervalKm.form-control.custom-input(type="number" name="intervalKm" min="1")
+          .col-md-4
+            label.form-label(for="source") Fonte (es. manuale)
+            input#source.form-control.custom-input(name="source")
+        button.btn.btn-primary-custom.rounded-pill.mt-3(type="submit") Salva piano
+    each plan in plans
+      .card.modern-card.p-3.mb-2
+        .d-flex.justify-content-between
+          div
+            h2.h6.fw-bold= plan.title
+            p.small.mb-1 Fonte: #{plan.source || 'non indicata'}
+            p.small.mb-0 Stato: #{plan.active ? plan.due.status : 'disattivato'}
+          form(method="post" action=`/plans/${plan._id}/toggle`)
+            button.btn.btn-sm.btn-outline-secondary.rounded-pill(type="submit")= plan.active ? 'Disattiva' : 'Riattiva'

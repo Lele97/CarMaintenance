@@ -18,12 +18,19 @@ router.get('/privacy', (req, res) => {
 
 router.get('/', async function (req, res, next) {
   try {
-    const { search, categoria, veicolo, sortBy, sortOrder, page } = req.query;
+    const { search, categoria, veicolo, vehicleId, sortBy, sortOrder, page } = req.query;
+    const ownerId = req.user ? req.user.id : null;
+    const vehicleService = require('../services/vehicleService');
+    if (ownerId || require('../config/database').isDBConnected()) {
+      await vehicleService.migrateInterventionsToVehicles(ownerId);
+    }
 
     const result = await interventionService.getAll({
       search,
       categoria,
       veicolo,
+      vehicleId,
+      ownerId,
       sortBy: sortBy || 'date',
       sortOrder: sortOrder || 'desc',
       page: page || 1,
@@ -51,6 +58,7 @@ router.get('/', async function (req, res, next) {
         search: search || '',
         categoria: categoria || 'Tutte',
         veicolo: veicolo || 'Tutti',
+        vehicleId: vehicleId || '',
         sortBy: sortBy || 'date',
         sortOrder: sortOrder || 'desc'
       },

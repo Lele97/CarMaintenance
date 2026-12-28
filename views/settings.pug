@@ -1,0 +1,47 @@
+extends layout
+
+block content
+  .container-xl.py-4
+    h1.h3.fw-bold.mb-3 Impostazioni
+    .card.custom-form-card.p-4
+      form(method="post" action="/settings")
+        .row.g-3
+          .col-md-4
+            label.form-label(for="locale") Lingua
+            select#locale.form-select.custom-input(name="locale")
+              option(value="it" selected=(prefs.locale === 'it')) Italiano
+              option(value="en" selected=(prefs.locale === 'en')) English
+          .col-md-4
+            label.form-label(for="distanceUnit") Distanza
+            select#distanceUnit.form-select.custom-input(name="distanceUnit")
+              option(value="km" selected=(prefs.distanceUnit === 'km')) km
+              option(value="mi" selected=(prefs.distanceUnit === 'mi')) mi
+          .col-md-4
+            label.form-label(for="volumeUnit") Volume
+            select#volumeUnit.form-select.custom-input(name="volumeUnit")
+              option(value="L" selected=(prefs.volumeUnit === 'L')) L
+              option(value="gal" selected=(prefs.volumeUnit === 'gal')) gal
+          .col-md-4
+            label.form-label(for="currency") Valuta
+            input#currency.form-control.custom-input(name="currency" value=prefs.currency maxlength="3")
+          .col-md-4
+            label.form-label(for="timeZone") Fuso orario
+            input#timeZone.form-control.custom-input(name="timeZone" value=prefs.timeZone)
+          .col-md-4
+            label.form-label(for="leadDays") Anticipo notifiche (giorni)
+            input#leadDays.form-control.custom-input(type="number" name="leadDays" value=notifications.leadDays)
+          .col-md-4
+            label.form-label(for="channel") Canale
+            select#channel.form-select.custom-input(name="channel")
+              option(value="in-app" selected=(notifications.channel === 'in-app')) In app
+              option(value="email" selected=(notifications.channel === 'email')) Email
+          .col-md-4
+            label.form-label(for="quietHoursStart") Quiet hours inizio
+            input#quietHoursStart.form-control.custom-input(type="time" name="quietHoursStart" value=notifications.quietHoursStart)
+          .col-md-4
+            label.form-label(for="quietHoursEnd") Quiet hours fine
+            input#quietHoursEnd.form-control.custom-input(type="time" name="quietHoursEnd" value=notifications.quietHoursEnd)
+        .form-check.mt-3
+          input#notificationsEnabled.form-check-input(type="checkbox" name="notificationsEnabled" checked=notifications.enabled)
+          label.form-check-label(for="notificationsEnabled") Acconsento alle notifiche di scadenza
+        button.btn.btn-primary-custom.rounded-pill.mt-3(type="submit") Salva preferenze

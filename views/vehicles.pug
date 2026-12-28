@@ -1,0 +1,54 @@
+extends layout
+
+block content
+  .container-xl.py-4
+    h1.h3.fw-bold.mb-2 Schede veicolo
+    p.text-muted VIN e targa sono facoltativi, restano minimizzati e non vengono scritti nei log.
+    if errors && Object.keys(errors).length
+      .alert.alert-danger
+        each err in errors
+          div= err
+    .row.g-3.mb-4
+      each vehicle in vehicles
+        .col-12.col-md-6.col-lg-4
+          .card.modern-card.p-3.h-100
+            h2.h5.fw-bold= vehicle.name
+            p.small.text-muted.mb-2= [vehicle.brand, vehicle.model, vehicle.year].filter(Boolean).join(' · ') || 'Dati anagrafici da completare'
+            p.small.mb-2 Mercato #{vehicle.market} · #{vehicle.distanceUnit} · #{vehicle.volumeUnit} · #{vehicle.currency}
+            p.small.mb-3= vehicle.vin || vehicle.plate ? 'Identificativi salvati in forma riservata' : 'Nessun VIN o targa salvati'
+            form(method="post" action=`/vehicles/${vehicle._id}/delete`)
+              button.btn.btn-sm.btn-outline-danger.rounded-pill(type="submit") Elimina
+    .card.custom-form-card.p-4
+      h2.h5.fw-bold.mb-3 Aggiungi veicolo
+      form(method="post" action="/vehicles")
+        .row.g-3
+          .col-md-6
+            label.form-label(for="name") Nome *
+            input#name.form-control.custom-input(name="name" required value=(formData && formData.name ? formData.name : ''))
+          .col-md-6
+            label.form-label(for="brand") Marca
+            input#brand.form-control.custom-input(name="brand")
+          .col-md-6
+            label.form-label(for="model") Modello
+            input#model.form-control.custom-input(name="model")
+          .col-md-6
+            label.form-label(for="year") Anno
+            input#year.form-control.custom-input(type="number" name="year" min="1950" max="2100")
+          .col-md-4
+            label.form-label(for="market") Mercato
+            input#market.form-control.custom-input(name="market" value="IT")
+          .col-md-4
+            label.form-label(for="distanceUnit") Unità distanza
+            select#distanceUnit.form-select.custom-input(name="distanceUnit")
+              option(value="km") km
+              option(value="mi") mi
+          .col-md-4
+            label.form-label(for="currency") Valuta
+            input#currency.form-control.custom-input(name="currency" value="EUR" maxlength="3")
+          .col-md-6
+            label.form-label(for="vin") VIN (facoltativo, richiede consenso)
+            input#vin.form-control.custom-input(name="vin" maxlength="17" autocomplete="off")
+          .col-md-6
+            label.form-label(for="plate") Targa (facoltativa, richiede consenso)
+            input#plate.form-control.custom-input(name="plate" maxlength="16" autocomplete="off")
+        button.btn.btn-primary-custom.rounded-pill.mt-3(type="submit") Salva veicolo

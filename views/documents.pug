@@ -1,0 +1,34 @@
+extends layout
+
+block content
+  .container-xl.py-4
+    h1.h3.fw-bold.mb-2 Documenti e ricevute
+    p.text-muted I file restano privati, con limite di 5 MB e formati PDF, JPEG, PNG o WEBP. L'archiviazione è locale al server o al browser; i backup MongoDB seguono la retention del gestore.
+    if error
+      .alert.alert-warning= error
+    .card.custom-form-card.p-4.mb-4
+      form(method="post" action="/documents" enctype="multipart/form-data")
+        input(type="hidden" name="vehicleId" value=selectedVehicleId)
+        .row.g-3
+          .col-md-4
+            label.form-label(for="kind") Tipo
+            select#kind.form-select.custom-input(name="kind")
+              option(value="ricevuta") Ricevuta
+              option(value="documento") Documento
+              option(value="altro") Altro
+          .col-md-4
+            label.form-label(for="documentDate") Data
+            input#documentDate.form-control.custom-input(type="date" name="documentDate")
+          .col-md-4
+            label.form-label(for="file") File
+            input#file.form-control.custom-input(type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.webp" required)
+        button.btn.btn-primary-custom.rounded-pill.mt-3(type="submit") Allega
+    each item in attachments
+      .card.modern-card.p-3.mb-2.d-flex.justify-content-between.align-items-center
+        div
+          strong= item.originalName
+          .small.text-muted #{item.kind} · #{item.mimeType}
+        .d-flex.gap-2
+          a.btn.btn-sm.btn-outline-primary.rounded-pill(href=`/documents/${item._id}`) Scarica
+          form(method="post" action=`/documents/${item._id}/delete`)
+            button.btn.btn-sm.btn-outline-danger.rounded-pill(type="submit") Elimina

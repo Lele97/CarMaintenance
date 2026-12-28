@@ -97,6 +97,10 @@ function validateInterventionPayload(body) {
     cleaned.veicolo = 'Veicolo Principale';
   }
 
+  if (body.vehicleId) {
+    cleaned.vehicleId = String(body.vehicleId).trim();
+  }
+
   // Note
   if (body.note) {
     cleaned.note = String(body.note).trim().slice(0, 1000);

@@ -19,6 +19,9 @@ Thumbs.db
 .env
 .env.*.local
 
+# Documenti privati caricati dagli utenti
+uploads/
+
 # Build artifacts (se in futuro usi Babel, TypeScript, ecc.)
 dist/
 build/

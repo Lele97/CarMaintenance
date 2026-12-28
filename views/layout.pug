@@ -1,5 +1,5 @@
 doctype html
-html(lang="it")
+html(lang=locale || 'it')
   head
     meta(charset="utf-8")
     meta(name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no")
@@ -20,13 +20,9 @@ html(lang="it")
 
     include footer
 
-    // Bootstrap JS
-    script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous")
-
-    // Chart.js per visualizzazioni e statistiche
-    script(src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js")
-
-    // Browser Storage Engine & Dashboard scripts
+    script(src="/vendor/bootstrap/js/bootstrap.bundle.min.js")
+    script(src="/vendor/chart.js/chart.umd.min.js")
     script(src="/js/mileageReadings.js")
     script(src="/js/storage.js")
     script(src="/js/dashboard.js")
+    script(src="/js/fleet.js")

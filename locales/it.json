@@ -1,0 +1,16 @@
+{
+  "appName": "CarMaintenance",
+  "dashboard": "Dashboard",
+  "vehicles": "Veicoli",
+  "fuel": "Rifornimenti",
+  "plans": "Piani",
+  "deadlines": "Scadenze",
+  "settings": "Impostazioni",
+  "privacy": "Privacy",
+  "login": "Accedi",
+  "logout": "Esci",
+  "newIntervention": "Nuovo",
+  "quickMileage": "Km rapidi",
+  "disclaimerPlans": "I piani sono promemoria del proprietario e non sostituiscono il manuale del costruttore né una diagnosi.",
+  "disclaimerDeadlines": "Verifica sempre i requisiti ufficiali applicabili al tuo veicolo e al tuo Paese."
+}

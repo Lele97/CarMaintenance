@@ -45,7 +45,7 @@ describe('🌐 ROUTE TESTS :: CarMaintenance', function () {
     const res = await request(app).get('/privacy');
     expect(res.status).to.equal(200);
     expect(res.text).to.include('Privacy e gestione dei dati');
-    expect(res.text).to.include('Non esistendo ancora account');
+    expect(res.text).to.include('Inventario dei dati trattati');
   });
 
   it('GET /api/status should return 200 with server status', async function () {

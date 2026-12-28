@@ -4,7 +4,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const sourceDirectories = ['bin', 'config', 'models', 'routes', 'scripts', 'services', 'test', 'utils', 'public/javascripts'];
+const sourceDirectories = ['bin', 'config', 'middleware', 'models', 'routes', 'scripts', 'services', 'test', 'utils', 'public/javascripts'];
 const sourceFiles = ['app.js', 'bin/www'];
 
 function collectJavaScriptFiles(directory) {

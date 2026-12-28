@@ -84,6 +84,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const search = searchInput ? searchInput.value : '';
     const categoria = categorySelect ? categorySelect.value : '';
     const sortVal = sortSelect ? sortSelect.value : 'date_desc';
+    const selectedVehicle = localStorage.getItem('carmaintenance_selected_vehicle') || '';
 
     let sortBy = 'date';
     let sortOrder = 'desc';
@@ -96,14 +97,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     let items = [];
 
     if (activeMode === 'browser') {
-      items = await CarStorage.getAll({ search, categoria, sortBy, sortOrder });
+      items = await CarStorage.getAll({ search, categoria, sortBy, sortOrder, vehicleId: selectedVehicle });
     } else {
       try {
         const queryParams = new URLSearchParams({
           search,
           categoria: categoria === 'Tutte' ? '' : categoria,
           sortBy,
-          sortOrder
+          sortOrder,
+          vehicleId: selectedVehicle
         });
         const res = await fetch(`/data?${queryParams.toString()}`);
         if (!res.ok) throw new Error(`Richiesta interventi non riuscita (${res.status})`);
@@ -547,7 +549,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         prossimiKilometri: document.getElementById('modal-prossimi-km').value === ''
           ? null
           : Number(document.getElementById('modal-prossimi-km').value),
-        veicolo: document.getElementById('modal-veicolo').value.trim() || 'Veicolo Principale'
+        veicolo: document.getElementById('modal-veicolo').value.trim() || 'Veicolo Principale',
+        vehicleId: (document.getElementById('modal-vehicle-id') && document.getElementById('modal-vehicle-id').value)
+          || localStorage.getItem('carmaintenance_selected_vehicle')
+          || ''
       };
 
       if (!payload.date || !payload.intervento || isNaN(payload.kilometri) || isNaN(payload.costo)) {

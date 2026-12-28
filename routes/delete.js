@@ -22,7 +22,7 @@ async function handleDelete(req, res, next) {
       return res.redirect(302, '/');
     }
 
-    const deleted = await interventionService.delete(id);
+    const deleted = await interventionService.delete(id, req.user ? req.user.id : null);
     if (!deleted) {
       const err = new Error('Intervento non trovato');
       err.status = 404;

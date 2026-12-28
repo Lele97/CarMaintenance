@@ -19,7 +19,7 @@ router.get('/:id', async (req, res, next) => {
       return next(err);
     }
 
-    const intervention = await interventionService.getById(id);
+    const intervention = await interventionService.getById(id, req.user ? req.user.id : null);
     if (!intervention) {
       const err = new Error('Intervento non trovato');
       err.status = 404;
@@ -75,7 +75,7 @@ async function handleUpdate(req, res, next) {
       return res.redirect(302, '/');
     }
 
-    const updated = await interventionService.update(id, data);
+    const updated = await interventionService.update(id, data, req.user ? req.user.id : null);
     if (!updated) {
       const err = new Error('Update fallito: intervento non trovato');
       err.status = 404;

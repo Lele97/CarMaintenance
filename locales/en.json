@@ -1,0 +1,16 @@
+{
+  "appName": "CarMaintenance",
+  "dashboard": "Dashboard",
+  "vehicles": "Vehicles",
+  "fuel": "Fuel",
+  "plans": "Plans",
+  "deadlines": "Deadlines",
+  "settings": "Settings",
+  "privacy": "Privacy",
+  "login": "Sign in",
+  "logout": "Sign out",
+  "newIntervention": "New",
+  "quickMileage": "Quick km",
+  "disclaimerPlans": "Plans are owner reminders and do not replace the manufacturer manual or a diagnosis.",
+  "disclaimerDeadlines": "Always verify the official requirements that apply to your vehicle and country."
+}

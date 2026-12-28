@@ -1,0 +1,44 @@
+extends layout
+
+block content
+  .container-xl.py-4
+    h1.h3.fw-bold.mb-2 Scadenze locali
+    .alert.alert-warning(role="note") Le regole sono configurabili. Non si presumono gli stessi obblighi per ogni Paese o veicolo. Verifica sempre i requisiti ufficiali applicabili.
+    if italyLinks && italyLinks.length
+      p.small
+        | Riferimenti Italia:
+        each link in italyLinks
+          a.ms-1(href=link.url target="_blank" rel="noopener noreferrer")= link.label
+          | 
+    .card.custom-form-card.p-4.mb-4
+      form(method="post" action="/deadlines")
+        input(type="hidden" name="vehicleId" value=selectedVehicleId)
+        .row.g-3
+          .col-md-6
+            label.form-label(for="title") Titolo
+            input#title.form-control.custom-input(name="title" required)
+          .col-md-6
+            label.form-label(for="dueDate") Data
+            input#dueDate.form-control.custom-input(type="date" name="dueDate" required)
+          .col-md-3
+            label.form-label(for="country") Paese
+            input#country.form-control.custom-input(name="country" value="IT")
+          .col-md-3
+            label.form-label(for="region") Regione
+            input#region.form-control.custom-input(name="region")
+          .col-md-3
+            label.form-label(for="reminderDays") Preavviso giorni
+            input#reminderDays.form-control.custom-input(type="number" name="reminderDays" value="30")
+          .col-md-3
+            label.form-label(for="officialSource") Fonte ufficiale
+            input#officialSource.form-control.custom-input(name="officialSource")
+          .col-12
+            label.form-label(for="officialUrl") Link ufficiale
+            input#officialUrl.form-control.custom-input(type="url" name="officialUrl")
+        button.btn.btn-primary-custom.rounded-pill.mt-3(type="submit") Salva scadenza
+    each item in deadlines
+      .card.modern-card.p-3.mb-2
+        h2.h6.fw-bold= item.title
+        p.small.mb-0 #{item.country} #{item.region} · #{item.status} · #{item.daysRemaining} giorni
+        if item.officialUrl
+          a.small(href=item.officialUrl target="_blank" rel="noopener noreferrer") Fonte ufficiale

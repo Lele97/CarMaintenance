@@ -1,0 +1,69 @@
+extends layout
+
+block content
+  .container-xl.py-4
+    h1.h3.fw-bold.mb-2 Rifornimenti e costo di possesso
+    p.text-muted Gli importi restano numerici; valuta e unità non vengono riscritte sui dati storici.
+    .row.g-3.mb-4
+      .col-md-3
+        .card.modern-card.p-3
+          .small.text-muted Totale
+          .h4= tco.totalCost
+      .col-md-3
+        .card.modern-card.p-3
+          .small.text-muted Costo per distanza
+          .h4= tco.sufficientDistanceData ? tco.costPerDistance : 'Dati insufficienti'
+      .col-md-3
+        .card.modern-card.p-3
+          .small.text-muted Consumo / 100
+          .h4= tco.consumptionPer100 == null ? 'Dati insufficienti' : tco.consumptionPer100
+      .col-md-3
+        .card.modern-card.p-3
+          .small.text-muted Distanza osservata
+          .h4= tco.distance
+    .row.g-3
+      .col-lg-6
+        .card.custom-form-card.p-4
+          h2.h5.fw-bold Nuovo rifornimento
+          form(method="post" action="/fuel")
+            input(type="hidden" name="vehicleId" value=selectedVehicleId)
+            .mb-2
+              label.form-label(for="date") Data
+              input#date.form-control.custom-input(type="date" name="date" required)
+            .mb-2
+              label.form-label(for="odometer") Odometro
+              input#odometer.form-control.custom-input(type="text" inputmode="decimal" name="odometer" required)
+            .mb-2
+              label.form-label(for="liters") Quantità
+              input#liters.form-control.custom-input(type="text" inputmode="decimal" name="liters" required)
+            .mb-2
+              label.form-label(for="pricePerLiter") Prezzo unitario
+              input#pricePerLiter.form-control.custom-input(type="text" inputmode="decimal" name="pricePerLiter" required)
+            button.btn.btn-primary-custom.rounded-pill(type="submit") Salva rifornimento
+      .col-lg-6
+        .card.custom-form-card.p-4
+          h2.h5.fw-bold Spesa ricorrente o extra
+          form(method="post" action="/expenses")
+            input(type="hidden" name="vehicleId" value=selectedVehicleId)
+            .mb-2
+              label.form-label(for="expense-date") Data
+              input#expense-date.form-control.custom-input(type="date" name="date" required)
+            .mb-2
+              label.form-label(for="category") Categoria
+              select#category.form-select.custom-input(name="category")
+                option(value="carburante") Carburante
+                option(value="manutenzione") Manutenzione
+                option(value="assicurazione") Assicurazione
+                option(value="tasse") Tasse
+                option(value="altro") Altro
+            .mb-2
+              label.form-label(for="amount") Importo
+              input#amount.form-control.custom-input(type="text" inputmode="decimal" name="amount" required)
+            .form-check.mb-3
+              input#recurring.form-check-input(type="checkbox" name="recurring")
+              label.form-check-label(for="recurring") Spesa ricorrente
+            button.btn.btn-primary-custom.rounded-pill(type="submit") Salva spesa
+    h2.h5.fw-bold.mt-4 Ultimi rifornimenti
+    ul.list-group
+      each item in fuel
+        li.list-group-item= `${new Date(item.date).toISOString().slice(0,10)} · ${item.odometer} · ${item.liters} · ${item.totalCost} ${item.currency}`
